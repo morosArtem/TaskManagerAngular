@@ -1,0 +1,14 @@
+@if (errorService.currentError(); as err) {
+  <div class="overlay">
+    <div class="overlay-card">
+      <div class="code">{{ err.status || '!' }}</div>
+      <h1>{{ err.title }}</h1>
+      <p>{{ err.message }}</p>
+
+      <div class="actions">
+        <button class="btn-secondary" (click)="errorService.clear()">Закрыть</button>
+        <button class="btn-primary" (click)="retry()">Повторить</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,55 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@test.ru",
+      "password": "admin123",
+      "name": "Администратор",
+      "role": "admin",
+      "bio": "Управляю системой и помогаю пользователям",
+      "avatarUrl": ""
+    },
+    {
+      "id": 2,
+      "email": "user@test.ru",
+      "password": "user123",
+      "name": "Пользователь",
+      "role": "user",
+      "bio": "Планирую задачи и работаю с друзьями",
+      "avatarUrl": "https://yandex.ru/images/search?img_url=https%3A%2F%2Fbeckflavors.com%2Fwp-content%2Fuploads%2F2024%2F05%2FCherry-Blossom-scaled.jpg&lr=47&pos=11&rpt=simage&search_client=unknown&source=serp&stype=image&text=картинка"
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Написать ПЗ по вебу",
+      "description": "Нужно написать Пз по вебу",
+      "priority": "high",
+      "status": "in_progress",
+      "assigneeId": 2,
+      "createdBy": 2,
+      "createdAt": "2026-12-16T17:23:13.074Z",
+      "dueDate": "2026-12-16",
+      "id": 1
+    },
+    {
+      "title": "Написать курсач по ООП",
+      "description": "Выжить",
+      "priority": "high",
+      "status": "done",
+      "assigneeId": 1,
+      "createdBy": 1,
+      "createdAt": "2026-12-16T17:28:28.755Z",
+      "dueDate": "2026-12-16",
+      "id": 2
+    }
+  ],
+  "friendships": [
+    {
+      "requesterId": 2,
+      "addresseeId": 1,
+      "status": "accepted",
+      "createdAt": "2026-12-16T17:25:47.441Z",
+      "id": 1
+    }
+  ]
+}

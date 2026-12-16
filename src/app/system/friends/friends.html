@@ -1,0 +1,162 @@
+<div class="friends-page">
+  <div class="page-head">
+    <span class="eyebrow">Социальное</span>
+    <h1>Друзья <span class="count">{{ friendsService.friends().length }}</span></h1>
+  </div>
+
+  @if (notice()?.text) {
+    <div class="alert" [class.alert-success]="notice()?.type === 'success'" [class.alert-danger]="notice()?.type === 'danger'">
+      {{ notice()?.text }}
+    </div>
+  }
+
+  @if (friendsService.error()) {
+    <div class="alert alert-danger">{{ friendsService.error() }}</div>
+  }
+
+  <section class="card add-card">
+    <h2>Добавить друга по email</h2>
+
+    <form #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+      <div class="field" [class.has-error]="emailCtrl.invalid && emailCtrl.touched">
+        <label for="friend-email">Email пользователя</label>
+        <input
+          id="friend-email"
+          name="email"
+          #emailCtrl="ngModel"
+          type="email"
+          required
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          placeholder="user@test.ru"
+        />
+        @if (emailCtrl.invalid && emailCtrl.touched) {
+          <span class="error-text">
+            @if (emailCtrl.errors?.['required']) { Email обязателен }
+            @if (emailCtrl.errors?.['email']) { Введите корректный email }
+          </span>
+        }
+      </div>
+
+      <button type="submit" [disabled]="form.invalid">Отправить заявку</button>
+    </form>
+  </section>
+
+  <div class="friends-grid">
+    <section class="card">
+      <h2>Входящие заявки <span class="sub-count">{{ friendsService.incomingRequests().length }}</span></h2>
+
+      <ul class="user-list">
+        @for (item of friendsService.incomingRequests(); track item.friendshipId) {
+          <li>
+            <div class="user-info">
+              <span class="avatar">{{ item.user.name[0] }}</span>
+              <div>
+                <strong>
+                  <a [routerLink]="['/system', 'profile', item.user.id]">{{ item.user.name }}</a>
+                </strong>
+                @if (auth.isAdmin()) {
+                  <span class="sub">{{ item.user.email }} · ID {{ item.user.id }}</span>
+                }
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-primary small" type="button" (click)="accept(item.friendshipId)">Принять</button>
+              <button class="btn-danger small" type="button" (click)="decline(item.friendshipId)">Отклонить</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">Входящих заявок нет</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Исходящие заявки <span class="sub-count">{{ friendsService.outgoingRequests().length }}</span></h2>
+
+      <ul class="user-list">
+        @for (item of friendsService.outgoingRequests(); track item.friendshipId) {
+          <li>
+            <div class="user-info">
+              <span class="avatar">{{ item.user.name[0] }}</span>
+              <div>
+                <strong>
+                  <a [routerLink]="['/system', 'profile', item.user.id]">{{ item.user.name }}</a>
+                </strong>
+                @if (auth.isAdmin()) {
+                  <span class="sub">{{ item.user.email }} · ID {{ item.user.id }}</span>
+                }
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-danger small" type="button" (click)="cancelOutgoing(item.friendshipId)">Отменить</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">Исходящих заявок нет</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Мои друзья</h2>
+
+    <ul class="user-list">
+      @for (item of friendsService.friends(); track item.friendshipId) {
+        <li>
+          <div class="user-info">
+            <span class="avatar accent">{{ item.user.name[0] }}</span>
+            <div>
+              <strong>
+                <a [routerLink]="['/system', 'profile', item.user.id]">{{ item.user.name }}</a>
+              </strong>
+              <span class="sub">
+                {{ item.user.email }}
+                @if (auth.isAdmin()) {
+                  · ID {{ item.user.id }}
+                }
+              </span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-danger small" type="button" (click)="unfriend(item.friendshipId)">Удалить из друзей</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Пока нет друзей. Отправьте заявку по email или выберите пользователя ниже.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Другие пользователи</h2>
+
+    <ul class="user-list">
+      @for (u of otherUsers(); track u.id) {
+        <li>
+          <div class="user-info">
+            <span class="avatar">{{ u.name[0] }}</span>
+            <div>
+              <strong>
+                <a [routerLink]="['/system', 'profile', u.id]">{{ u.name }}</a>
+              </strong>
+              <span class="sub">
+                @if (auth.isAdmin()) {
+                  {{ u.email }} · ID {{ u.id }} · {{ u.role }}
+                } @else {
+                  {{ u.role }}
+                }
+              </span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary small" type="button" (click)="addUser(u)">Добавить в друзья</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Все доступные пользователи уже у вас в друзьях или отправили вам заявку</li>
+      }
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,108 @@
+<div class="profile-page">
+  @if (profileUser(); as user) {
+    <div class="profile-header">
+      <div class="avatar-large">
+        @if (user.avatarUrl && !avatarError()) {
+          <img [src]="user.avatarUrl" alt="Аватар" (error)="onAvatarError()" />
+        } @else {
+          {{ user.name[0] }}
+        }
+      </div>
+
+      <div class="profile-info">
+        <h1>{{ user.name }}</h1>
+        <span class="role-badge">{{ user.role }}</span>
+
+        @if (user.bio) {
+          <p class="bio">{{ user.bio }}</p>
+        }
+
+        @if (canSeeEmail()) {
+          <p class="meta">
+            Email: {{ user.email }}
+            @if (auth.isAdmin()) {
+              · ID: {{ user.id }}
+            }
+          </p>
+        }
+
+        @if (isOwnProfile()) {
+          <p class="meta">Друзей: {{ friendsCount() }}</p>
+        } @else {
+          <button class="btn-primary" type="button" (click)="addFriend()">Добавить в друзья</button>
+        }
+      </div>
+    </div>
+
+    @if (notice()?.text) {
+      <div class="alert" [class.alert-success]="notice()?.type === 'success'" [class.alert-danger]="notice()?.type === 'danger'">
+        {{ notice()?.text }}
+      </div>
+    }
+
+    @if (isOwnProfile()) {
+      <section class="card edit-profile">
+        <h2>Редактировать профиль</h2>
+
+        <form #form="ngForm" (ngSubmit)="save(form)" novalidate>
+          <div class="field" [class.has-error]="nameCtrl.invalid && nameCtrl.touched">
+            <label for="name">Имя</label>
+            <input id="name" name="name" #nameCtrl="ngModel" required
+                   [ngModel]="name()" (ngModelChange)="name.set($event)" />
+            @if (nameCtrl.invalid && nameCtrl.touched) {
+              <span class="error-text">Имя обязательно</span>
+            }
+          </div>
+
+          <div class="field" [class.has-error]="emailCtrl.invalid && emailCtrl.touched">
+            <label for="email">Email</label>
+            <input id="email" name="email" #emailCtrl="ngModel" type="email" required
+                   [ngModel]="email()" (ngModelChange)="email.set($event)" />
+            @if (emailCtrl.invalid && emailCtrl.touched) {
+              <span class="error-text">
+                @if (emailCtrl.errors?.['required']) { Email обязателен }
+                @if (emailCtrl.errors?.['email']) { Некорректный email }
+              </span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="bio">О себе</label>
+            <textarea id="bio" name="bio" rows="3" maxlength="300"
+                      [ngModel]="bio()" (ngModelChange)="bio.set($event)"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="avatarUrl">URL аватара</label>
+            <input id="avatarUrl" name="avatarUrl" type="url"
+                   [ngModel]="avatarUrl()" (ngModelChange)="avatarUrl.set($event)"
+                   placeholder="https://..." />
+          </div>
+
+          <h3>Смена пароля</h3>
+
+          <div class="field">
+            <label for="newPassword">Новый пароль</label>
+            <input id="newPassword" name="newPassword" type="password"
+                   [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" minlength="6" />
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Подтверждение пароля</label>
+            <input id="confirmPassword" name="confirmPassword" type="password"
+                   [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" />
+          </div>
+
+          <div class="actions">
+            <button type="submit" [disabled]="form.invalid">Сохранить</button>
+          </div>
+        </form>
+      </section>
+    }
+  } @else {
+    <div class="not-found">
+      <h1>Профиль не найден</h1>
+      <a routerLink="/system/dashboard">На главную</a>
+    </div>
+  }
+</div>

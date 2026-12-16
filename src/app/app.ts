@@ -1,12 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ErrorOverlayComponent } from './system/components/error-overlay/error-overlay';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterOutlet, ErrorOverlayComponent],
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('Cursovaya');
-}
+export class App {}

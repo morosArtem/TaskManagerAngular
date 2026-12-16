@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark">TM</span>
+    <span class="brand-name">Task Manager</span>
+  </div>
+
+  <nav class="menu">
+    <span class="menu-label">Рабочее пространство</span>
+
+    <ul class="nav">
+      <li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a [routerLink]="['/system', 'dashboard']"><span class="nav-dot"></span>Дашборд</a>
+      </li>
+
+      <li routerLinkActive="active">
+        <a [routerLink]="['/system', 'tasks']"><span class="nav-dot"></span>Задачи</a>
+      </li>
+
+      <li routerLinkActive="active">
+        <a [routerLink]="['/system', 'friends']">
+          <span class="nav-dot"></span>Друзья
+          @if (friendsService.incomingRequests().length > 0) {
+            <span class="nav-badge">{{ friendsService.incomingRequests().length }}</span>
+          }
+        </a>
+      </li>
+
+      <li routerLinkActive="active">
+        <a [routerLink]="['/system', 'profile']"><span class="nav-dot"></span>Профиль</a>
+      </li>
+
+      @if (auth.isAdmin()) {
+        <li routerLinkActive="active">
+          <a [routerLink]="['/system', 'admin']"><span class="nav-dot"></span>Администрирование</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar-foot">
+    <span class="foot-label">Роль</span>
+    <span class="foot-value">{{ auth.role() || '—' }}</span>
+  </div>
+</aside>
