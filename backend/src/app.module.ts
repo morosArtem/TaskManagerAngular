@@ -13,8 +13,8 @@ import { FriendsModule } from './friends/friends.module';
     FriendsModule,
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public'),
-      exclude: ['/api/{*path}'],
-      renderPath: '*splat'
+      exclude: ['/api/(.*)'],
+      renderPath: '*'
     })
   ]
 })
