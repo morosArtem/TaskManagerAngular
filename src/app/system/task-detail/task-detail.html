@@ -1,0 +1,95 @@
+<div class="detail-page">
+  <a class="back-link" [routerLink]="['/system', 'tasks']">← Назад к задачам</a>
+
+  @if (taskService.error()) {
+    <div class="alert-danger">{{ taskService.error() }}</div>
+  }
+
+  @if (task(); as t) {
+    <div class="detail-card">
+      <span class="eyebrow">Задача №{{ t.id }}</span>
+
+      <form #form="ngForm" (ngSubmit)="save(form)" class="detail-form" novalidate>
+        <div class="field" [class.has-error]="titleCtrl.invalid && titleCtrl.touched">
+          <label for="title">Название</label>
+          <input
+            id="title"
+            name="title"
+            #titleCtrl="ngModel"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            required
+            minlength="3"
+            maxlength="80"
+          />
+          @if (titleCtrl.invalid && titleCtrl.touched) {
+            <span class="error-text">
+              @if (titleCtrl.errors?.['required']) { Название обязательно }
+              @if (titleCtrl.errors?.['minlength']) { Минимум 3 символа }
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="description">Описание</label>
+          <textarea
+            id="description"
+            name="description"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            rows="5"
+            maxlength="300"
+          ></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="priority">Приоритет</label>
+            <select
+              id="priority"
+              name="priority"
+              [ngModel]="priority()"
+              (ngModelChange)="priority.set($event)"
+            >
+              <option value="low">Низкий</option>
+              <option value="medium">Средний</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="status">Статус</label>
+            <select
+              id="status"
+              name="status"
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event)"
+            >
+              <option value="todo">К выполнению</option>
+              <option value="in_progress">В работе</option>
+              <option value="done">Выполнено</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dueDate">Дедлайн</label>
+            <input
+              id="dueDate"
+              type="date"
+              name="dueDate"
+              [ngModel]="dueDate()"
+              (ngModelChange)="dueDate.set($event)"
+            />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" [disabled]="form.invalid">Сохранить</button>
+          <button type="button" class="btn-danger" (click)="remove()">Удалить задачу</button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="not-found">Задача не найдена.</div>
+  }
+</div>

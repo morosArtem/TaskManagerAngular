@@ -1,0 +1,97 @@
+<h2>Регистрация</h2>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="form-group" [class.has-error]="form.get('email')?.invalid && form.get('email')?.touched">
+    <label for="email">Email</label>
+    <input type="text" class="form-control" id="email" formControlName="email" />
+
+    @if (form.get('email')?.invalid && form.get('email')?.touched) {
+      <span class="form-help-text">
+        @if (form.get('email')?.errors?.['required']) {
+          <span>Email не может быть пустым.</span>
+        }
+        @if (form.get('email')?.errors?.['email']) {
+          <span>Введите корректный email.</span>
+        }
+        @if (form.get('email')?.errors?.['forbiddenEmail']) {
+          <span>Email уже занят.</span>
+        }
+      </span>
+    }
+  </div>
+
+  <div class="form-group" [class.has-error]="form.get('password')?.invalid && form.get('password')?.touched">
+    <label for="password">Пароль</label>
+    <input type="password" class="form-control" id="password" formControlName="password" />
+
+    @if (form.get('password')?.invalid && form.get('password')?.touched) {
+      <span class="form-help-text">
+        @if (form.get('password')?.errors?.['required']) {
+          <span>Пароль не может быть пустым.</span>
+        }
+        @if (form.get('password')?.errors?.['minlength']) {
+          <span>
+            Пароль должен быть больше
+            {{ form.get('password')?.errors?.['minlength']?.['requiredLength'] }}
+            символов. Сейчас
+            {{ form.get('password')?.errors?.['minlength']?.['actualLength'] }}.
+          </span>
+        }
+      </span>
+    }
+  </div>
+
+  <!-- НОВОЕ ПОЛЕ: подтверждение пароля -->
+  <div
+    class="form-group"
+    [class.has-error]="form.get('confirmPassword')?.touched && (form.get('confirmPassword')?.invalid || form.hasError('mismatch'))"
+  >
+    <label for="confirmPassword">Подтвердите пароль</label>
+    <input
+      type="password"
+      class="form-control"
+      id="confirmPassword"
+      formControlName="confirmPassword"
+    />
+
+    @if (form.get('confirmPassword')?.touched) {
+      <span class="form-help-text">
+        @if (form.get('confirmPassword')?.errors?.['required']) {
+          <span>Подтвердите пароль.</span>
+        }
+        @if (form.hasError('mismatch')) {
+          <span>Пароли не совпадают.</span>
+        }
+      </span>
+    }
+  </div>
+
+  <div class="form-group" [class.has-error]="form.get('name')?.invalid && form.get('name')?.touched">
+    <label for="name">Имя</label>
+    <input type="text" class="form-control" id="name" formControlName="name" />
+
+    @if (form.get('name')?.invalid && form.get('name')?.touched) {
+      <span class="form-help-text">Имя не может быть пустым.</span>
+    }
+  </div>
+
+  <div class="form-group checkbox-row" [class.has-error]="form.get('agree')?.invalid && form.get('agree')?.touched">
+    <label>
+      <input type="checkbox" formControlName="agree" />
+      Согласен с правилами
+    </label>
+    @if (form.get('agree')?.invalid && form.get('agree')?.touched) {
+      <span class="form-help-text">Необходимо согласие</span>
+    }
+  </div>
+
+  <div class="form-group">
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="form.invalid">
+      Зарегистрироваться
+    </button>
+  </div>
+</form>
+
+<p class="text-muted text-xs-center">
+  Уже есть аккаунт? <a routerLink="/auth/login">Войти</a>
+</p>

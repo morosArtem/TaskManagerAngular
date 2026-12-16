@@ -1,0 +1,114 @@
+:host { display: block; }
+
+.task-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.task-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.task-card.done { opacity: 0.72; }
+
+.task-main { min-width: 0; flex: 1; }
+
+.task-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.task-top h3 {
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-card.done .task-top h3 { text-decoration: line-through; }
+
+.badge {
+  flex-shrink: 0;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-todo { background: #ece9df; color: #57574f; }
+.badge-in_progress { background: var(--accent-soft); color: var(--accent-dark); }
+.badge-done { background: #e4f0e8; color: var(--ok); }
+
+.task-desc {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.task-meta {
+  display: flex;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.prio-high { color: var(--accent); }
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.task-actions select {
+  height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.action {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.action:hover { background: var(--bg); }
+.action.delete { color: var(--danger); border-color: #ecc9c5; }
+.action.delete:hover { background: var(--danger-soft); }
+
+@media (max-width: 760px) {
+  .task-card { flex-direction: column; }
+  .task-actions { flex-wrap: wrap; }
+}

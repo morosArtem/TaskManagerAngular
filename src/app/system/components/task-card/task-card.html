@@ -1,0 +1,36 @@
+<article class="task-card" [class.done]="task().status === 'done'">
+  <div class="task-main">
+    <div class="task-top">
+      <h3>{{ task().title }}</h3>
+      <span class="badge" [class]="'badge-' + task().status">
+        {{ task().status | taskStatus }}
+      </span>
+    </div>
+
+    @if (task().description) {
+      <p class="task-desc">{{ task().description }}</p>
+    }
+
+    <div class="task-meta">
+      <span class="prio" [class]="'prio-' + task().priority">
+        Приоритет: {{ task().priority === 'high' ? 'высокий' : task().priority === 'medium' ? 'средний' : 'низкий' }}
+      </span>
+      <span>Дедлайн: {{ task().dueDate || '—' }}</span>
+    </div>
+  </div>
+
+  <div class="task-actions">
+    <select
+      [value]="task().status"
+      (change)="onChangeStatus($any($event.target).value)"
+      aria-label="Статус задачи"
+    >
+      <option value="todo">К выполнению</option>
+      <option value="in_progress">В работе</option>
+      <option value="done">Выполнено</option>
+    </select>
+
+    <a class="action edit" [routerLink]="['/system', 'tasks', task().id]">Изменить</a>
+    <button class="action delete" type="button" (click)="onRemove()">Удалить</button>
+  </div>
+</article>

@@ -1,0 +1,34 @@
+<div class="filter-bar">
+  <input
+    class="search"
+    name="search"
+    [ngModelOptions]="{ standalone: true }"
+    [ngModel]="taskService.search()"
+    (ngModelChange)="taskService.search.set($event)"
+    placeholder="Поиск по названию и описанию…"
+  />
+
+  <select
+    name="status"
+    [ngModelOptions]="{ standalone: true }"
+    [ngModel]="taskService.statusFilter()"
+    (ngModelChange)="setStatus($event)"
+  >
+    <option value="all">Все статусы</option>
+    <option value="todo">К выполнению</option>
+    <option value="in_progress">В работе</option>
+    <option value="done">Выполнено</option>
+  </select>
+
+  <select
+    name="priority"
+    [ngModelOptions]="{ standalone: true }"
+    [ngModel]="taskService.priorityFilter()"
+    (ngModelChange)="setPriority($event)"
+  >
+    <option value="all">Все приоритеты</option>
+    <option value="low">Низкий</option>
+    <option value="medium">Средний</option>
+    <option value="high">Высокий</option>
+  </select>
+</div>

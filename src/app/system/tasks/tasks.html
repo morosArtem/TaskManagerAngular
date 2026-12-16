@@ -1,0 +1,33 @@
+<div class="page-head">
+  <span class="eyebrow">Задачи</span>
+  <h1>Все задачи <span class="count">{{ taskService.filteredTasks().length }}</span></h1>
+</div>
+
+<app-task-form (created)="onCreate($event)" />
+<app-filter-bar />
+
+@if (taskService.error()) {
+  <div class="alert alert-danger">
+    {{ taskService.error() }}
+    <button class="retry" (click)="retry()">Повторить</button>
+  </div>
+}
+
+@if (taskService.loading()) {
+  <p class="loading">Загрузка задач…</p>
+} @else {
+  <div class="task-list">
+    @for (task of taskService.filteredTasks(); track task.id) {
+      <app-task-card
+        [task]="task"
+        (statusChange)="onStatusChange($event)"
+        (remove)="onRemove($event)"
+      />
+    } @empty {
+      <div class="empty-state">
+        <strong>Задач пока нет</strong>
+        <span>Добавьте первую через форму выше.</span>
+      </div>
+    }
+  </div>
+}

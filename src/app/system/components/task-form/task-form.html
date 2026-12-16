@@ -1,0 +1,53 @@
+<form class="task-form" #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+  <div class="field grow" [class.has-error]="titleCtrl.invalid && titleCtrl.touched">
+    <label for="task-title">Название</label>
+    <input
+      id="task-title"
+      name="title"
+      #titleCtrl="ngModel"
+      [ngModel]="title()"
+      (ngModelChange)="title.set($event)"
+      required
+      minlength="3"
+      maxlength="80"
+      placeholder="Например, подготовить отчёт"
+    />
+    @if (titleCtrl.invalid && titleCtrl.touched) {
+      <span class="error-text">
+        @if (titleCtrl.errors?.['required']) { Название обязательно }
+        @if (titleCtrl.errors?.['minlength']) { Минимум 3 символа }
+      </span>
+    }
+  </div>
+
+  <div class="field grow">
+    <label for="task-description">Описание</label>
+    <input
+      id="task-description"
+      name="description"
+      [ngModel]="description()"
+      (ngModelChange)="description.set($event)"
+      maxlength="300"
+      placeholder="Кратко о задаче"
+    />
+  </div>
+
+  <div class="field">
+    <label for="task-priority">Приоритет</label>
+    <select
+      id="task-priority"
+      name="priority"
+      [ngModel]="priority()"
+      (ngModelChange)="priority.set($event)"
+    >
+      <option value="low">Низкий</option>
+      <option value="medium">Средний</option>
+      <option value="high">Высокий</option>
+    </select>
+  </div>
+
+  <div class="field btn-field">
+    <span class="label" aria-hidden="true">&nbsp;</span>
+    <button type="submit" [disabled]="form.invalid">Добавить</button>
+  </div>
+</form>
