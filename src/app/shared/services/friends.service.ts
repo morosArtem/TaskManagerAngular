@@ -10,6 +10,12 @@ export interface FriendView {
   user: User;
 }
 
+export interface RelationInfo {
+  id: number;
+  status: 'pending' | 'accepted';
+  direction: 'in' | 'out';
+}
+
 @Injectable({ providedIn: 'root' })
 export class FriendsService {
   private http = inject(HttpService);
@@ -30,7 +36,6 @@ export class FriendsService {
     return map;
   });
 
-  /** Подтверждённые друзья текущего пользователя */
   readonly friends = computed<FriendView[]>(() => {
     const me = this.auth.currentUser();
     if (!me) return [];
@@ -54,48 +59,58 @@ export class FriendsService {
     return result;
   });
 
-  /** ID всех друзей текущего пользователя */
   readonly friendIds = computed(() => {
     const ids = new Set<number>();
-    for (const f of this.friends()) {
-      ids.add(f.user.id);
-    }
+    for (const f of this.friends()) ids.add(f.user.id);
     return ids;
   });
 
-  /** Является ли пользователь другом текущего пользователя */
   isFriend(userId: number): boolean {
     return this.friendIds().has(userId);
   }
 
-  /** Входящие заявки (ждут решения текущего пользователя) */
+  /** Карта отношений: userId → { id связи, статус, направление } */
+  readonly relationMap = computed(() => {
+    const me = this.auth.currentUser();
+    const map = new Map<number, RelationInfo>();
+    if (!me) return map;
+
+    for (const f of this._friendships()) {
+      if (f.requesterId === me.id && f.addresseeId !== me.id) {
+        map.set(f.addresseeId, { id: f.id, status: f.status, direction: 'out' });
+      } else if (f.addresseeId === me.id && f.requesterId !== me.id) {
+        map.set(f.requesterId, { id: f.id, status: f.status, direction: 'in' });
+      }
+    }
+    return map;
+  });
+
   readonly incomingRequests = computed<FriendView[]>(() => {
     const me = this.auth.currentUser();
     if (!me) return [];
 
     const users = this.usersById();
     return this._friendships()
-      .filter(f => f.status === 'pending' && f.addresseeId === me.id)
-      .map(f => {
-        const user = users.get(f.requesterId);
-        return user ? { friendshipId: f.id, user } : null;
-      })
-      .filter((x): x is FriendView => x !== null);
+        .filter(f => f.status === 'pending' && f.addresseeId === me.id)
+        .map(f => {
+          const user = users.get(f.requesterId);
+          return user ? { friendshipId: f.id, user } : null;
+        })
+        .filter((x): x is FriendView => x !== null);
   });
 
-  /** Исходящие заявки (отправлены текущим пользователем) */
   readonly outgoingRequests = computed<FriendView[]>(() => {
     const me = this.auth.currentUser();
     if (!me) return [];
 
     const users = this.usersById();
     return this._friendships()
-      .filter(f => f.status === 'pending' && f.requesterId === me.id)
-      .map(f => {
-        const user = users.get(f.addresseeId);
-        return user ? { friendshipId: f.id, user } : null;
-      })
-      .filter((x): x is FriendView => x !== null);
+        .filter(f => f.status === 'pending' && f.requesterId === me.id)
+        .map(f => {
+          const user = users.get(f.addresseeId);
+          return user ? { friendshipId: f.id, user } : null;
+        })
+        .filter((x): x is FriendView => x !== null);
   });
 
   readonly globalStats = computed(() => {
@@ -128,10 +143,10 @@ export class FriendsService {
     this.error.set(null);
     try {
       const created = await firstValueFrom(
-        this.http.post<Friendship>('/friendships', {
-          requesterId: me.id,
-          addresseeId
-        })
+          this.http.post<Friendship>('/friendships', {
+            requesterId: me.id,
+            addresseeId
+          })
       );
       this._friendships.update(list => [...list, created]);
       return true;
@@ -146,7 +161,7 @@ export class FriendsService {
     this.error.set(null);
     try {
       const updated = await firstValueFrom(
-        this.http.put<Friendship>(`/friendships/${id}`, { status: 'accepted' })
+          this.http.put<Friendship>(`/friendships/${id}`, { status: 'accepted' })
       );
       this._friendships.update(list => list.map(f => (f.id === id ? updated : f)));
       return true;

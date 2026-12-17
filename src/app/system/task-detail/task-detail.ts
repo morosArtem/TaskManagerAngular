@@ -25,6 +25,18 @@ export class TaskDetail implements OnInit {
   status = signal<TaskStatus>('todo');
   dueDate = signal('');
 
+  hasChanges = computed(() => {
+    const t = this.task();
+    if (!t) return false;
+    return (
+      this.title().trim() !== t.title ||
+      this.description().trim() !== (t.description ?? '') ||
+      this.priority() !== t.priority ||
+      this.status() !== t.status ||
+      this.dueDate() !== (t.dueDate ?? '')
+    );
+  });
+
   constructor() {
     effect(() => {
       const t = this.task();
@@ -45,7 +57,7 @@ export class TaskDetail implements OnInit {
   }
 
   async save(form: NgForm): Promise<void> {
-    if (form.invalid || !this.task()) return;
+    if (form.invalid || !this.task() || !this.hasChanges()) return;
 
     const ok = await this.taskService.updateTask(this.task()!.id, {
       title: this.title().trim(),
@@ -56,7 +68,7 @@ export class TaskDetail implements OnInit {
     });
 
     if (ok) {
-      form.form.markAsPristine();
+      await this.router.navigate(['/system/tasks']);
     }
   }
 

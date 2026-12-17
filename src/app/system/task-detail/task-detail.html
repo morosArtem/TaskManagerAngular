@@ -84,7 +84,13 @@
         </div>
 
         <div class="actions">
-          <button type="submit" class="btn-primary" [disabled]="form.invalid">Сохранить</button>
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="form.invalid || !hasChanges()"
+          >
+            Сохранить
+          </button>
           <button type="button" class="btn-danger" (click)="remove()">Удалить задачу</button>
         </div>
       </form>

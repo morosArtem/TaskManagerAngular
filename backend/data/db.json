@@ -7,7 +7,11 @@
       "name": "Администратор",
       "role": "admin",
       "bio": "Управляю системой и помогаю пользователям",
-      "avatarUrl": ""
+      "status": "Слежу за порядком",
+      "occupation": "Системный администратор",
+      "location": "Нижний Новгород",
+      "telegram": "@admin",
+      "createdAt": "2026-01-01T10:00:00.000Z"
     },
     {
       "id": 2,
@@ -16,7 +20,11 @@
       "name": "Пользователь",
       "role": "user",
       "bio": "Планирую задачи и работаю с друзьями",
-      "avatarUrl": "https://yandex.ru/images/search?img_url=https%3A%2F%2Fbeckflavors.com%2Fwp-content%2Fuploads%2F2024%2F05%2FCherry-Blossom-scaled.jpg&lr=47&pos=11&rpt=simage&search_client=unknown&source=serp&stype=image&text=картинка"
+      "status": "В работе над курсовой",
+      "occupation": "Студент",
+      "location": "Нижний Новгород",
+      "github": "student",
+      "createdAt": "2026-01-02T10:00:00.000Z"
     }
   ],
   "tasks": [

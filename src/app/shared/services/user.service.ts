@@ -30,13 +30,13 @@ export class UserService {
 
   async login(email: string, password: string): Promise<LoginResponse> {
     return firstValueFrom(
-      this.http.post<LoginResponse>('/users/login', { email, password })
+        this.http.post<LoginResponse>('/users/login', { email, password })
     );
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const users = await firstValueFrom(
-      this.http.get<User[]>(`/users?email=${encodeURIComponent(email)}`)
+        this.http.get<User[]>(`/users?email=${encodeURIComponent(email)}`)
     );
     return users.length > 0 ? users[0] : undefined;
   }
@@ -69,17 +69,14 @@ export class UserService {
 
   async updateUser(id: number, patch: Partial<User>): Promise<User | null> {
     this.error.set(null);
-    const current = this._users().find(u => u.id === id);
-    if (!current) {
-      this.error.set('Пользователь не найден');
-      return null;
-    }
-
     try {
       const updated = await firstValueFrom(
-        this.http.put<User>(`/users/${id}`, { ...current, ...patch })
+          this.http.put<User>(`/users/${id}`, patch)
       );
-      this._users.update(list => list.map(u => (u.id === id ? updated : u)));
+      this._users.update(list => {
+        const exists = list.some(u => u.id === id);
+        return exists ? list.map(u => (u.id === id ? updated : u)) : [...list, updated];
+      });
       return updated;
     } catch (err) {
       console.error(err);
@@ -95,7 +92,7 @@ export class UserService {
     this.error.set(null);
     try {
       const updated = await firstValueFrom(
-        this.http.put<User>(`/users/${id}`, { ...user, role })
+          this.http.put<User>(`/users/${id}`, { ...user, role })
       );
       this._users.update(list => list.map(u => (u.id === id ? updated : u)));
       return true;

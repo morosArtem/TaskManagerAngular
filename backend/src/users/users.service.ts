@@ -9,6 +9,14 @@ export interface User {
   role: 'admin' | 'user';
   bio?: string;
   avatarUrl?: string;
+  status?: string;
+  occupation?: string;
+  location?: string;
+  website?: string;
+  telegram?: string;
+  github?: string;
+  birthday?: string;
+  createdAt?: string;
 }
 
 @Injectable()
@@ -37,7 +45,10 @@ export class UsersService {
   }
 
   create(user: Omit<User, 'id'>): User {
-    return this.db.create<User>('users', user);
+    return this.db.create<User>('users', {
+      ...user,
+      createdAt: user.createdAt ?? new Date().toISOString()
+    });
   }
 
   update(id: number, patch: Partial<User>): User | undefined {

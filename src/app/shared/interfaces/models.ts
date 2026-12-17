@@ -11,6 +11,14 @@ export interface User {
   role: Role;
   bio?: string;
   avatarUrl?: string;
+  status?: string;
+  occupation?: string;
+  location?: string;
+  website?: string;
+  telegram?: string;
+  github?: string;
+  birthday?: string;
+  createdAt?: string;
 }
 
 export interface Task {

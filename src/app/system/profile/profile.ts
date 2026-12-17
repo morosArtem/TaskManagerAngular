@@ -1,20 +1,21 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { UserService, AuthService, FriendsService, User } from '../../shared';
+import { DatePipe } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { UserService, AuthService, FriendsService, TaskService, User } from '../../shared';
 
 @Component({
   selector: 'app-profile',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
 export class Profile implements OnInit {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   userService = inject(UserService);
   auth = inject(AuthService);
   friendsService = inject(FriendsService);
+  taskService = inject(TaskService);
 
   userId = signal<number | null>(null);
 
@@ -22,6 +23,13 @@ export class Profile implements OnInit {
   email = signal('');
   bio = signal('');
   avatarUrl = signal('');
+  status = signal('');
+  occupation = signal('');
+  location = signal('');
+  website = signal('');
+  telegram = signal('');
+  github = signal('');
+  birthday = signal('');
   newPassword = signal('');
   confirmPassword = signal('');
 
@@ -37,18 +45,17 @@ export class Profile implements OnInit {
   profileUser = computed<User | null>(() => {
     const id = this.userId();
     const me = this.auth.currentUser();
-
     if (id === null) return me;
     return this.userService.users().find(u => u.id === id) ?? null;
   });
 
   friendsCount = computed(() => {
-    const id = this.userId();
-    const me = this.auth.currentUser();
-    if (id === null || (me && id === me.id)) {
-      return this.friendsService.friends().length;
-    }
-    return 0;
+    const target = this.profileUser();
+    if (!target) return 0;
+    return this.friendsService
+        .friendships()
+        .filter(f => f.status === 'accepted' && (f.requesterId === target.id || f.addresseeId === target.id))
+        .length;
   });
 
   canSeeEmail = computed(() => {
@@ -60,13 +67,30 @@ export class Profile implements OnInit {
     return this.friendsService.isFriend(target.id);
   });
 
+  relation = computed(() => {
+    const target = this.profileUser();
+    if (!target) return null;
+    return this.friendsService.relationMap().get(target.id) ?? null;
+  });
+
+  profileStats = computed(() => {
+    const target = this.profileUser();
+    if (!target) return null;
+    const list = this.taskService.tasks().filter(t => t.createdBy === target.id);
+    const today = new Date().toISOString().slice(0, 10);
+    const total = list.length;
+    const done = list.filter(t => t.status === 'done').length;
+    const inProgress = list.filter(t => t.status === 'in_progress').length;
+    const todo = list.filter(t => t.status === 'todo').length;
+    const overdue = list.filter(t => t.status !== 'done' && !!t.dueDate && t.dueDate < today).length;
+    const rate = total ? Math.round((done / total) * 100) : 0;
+    return { total, done, inProgress, todo, overdue, rate };
+  });
+
   async ngOnInit(): Promise<void> {
-    if (!this.userService.users().length) {
-      await this.userService.loadUsers();
-    }
-    if (!this.friendsService.friendships().length) {
-      await this.friendsService.loadFriendships();
-    }
+    if (!this.userService.users().length) await this.userService.loadUsers();
+    if (!this.friendsService.friendships().length) await this.friendsService.loadFriendships();
+    if (!this.taskService.tasks().length) await this.taskService.loadTasks();
 
     this.route.paramMap.subscribe(params => {
       const idParam = params.get('id');
@@ -86,6 +110,13 @@ export class Profile implements OnInit {
     this.email.set(user.email);
     this.bio.set(user.bio ?? '');
     this.avatarUrl.set(user.avatarUrl ?? '');
+    this.status.set(user.status ?? '');
+    this.occupation.set(user.occupation ?? '');
+    this.location.set(user.location ?? '');
+    this.website.set(user.website ?? '');
+    this.telegram.set(user.telegram ?? '');
+    this.github.set(user.github ?? '');
+    this.birthday.set(user.birthday ?? '');
     this.newPassword.set('');
     this.confirmPassword.set('');
     this.avatarError.set(false);
@@ -111,15 +142,20 @@ export class Profile implements OnInit {
     }
 
     let url = this.avatarUrl().trim();
-    if (url && !/^https?:\/\//i.test(url)) {
-      url = 'https://' + url;
-    }
+    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
 
     const patch: Partial<User> = {
       name: this.name().trim(),
       email: this.email().trim(),
       bio: this.bio().trim(),
-      avatarUrl: url
+      avatarUrl: url,
+      status: this.status().trim(),
+      occupation: this.occupation().trim(),
+      location: this.location().trim(),
+      website: this.website().trim(),
+      telegram: this.telegram().trim(),
+      github: this.github().trim(),
+      birthday: this.birthday()
     };
 
     const pwd = this.newPassword();
@@ -150,11 +186,57 @@ export class Profile implements OnInit {
     this.avatarError.set(true);
   }
 
+  websiteHref(): string {
+    const v = this.profileUser()?.website?.trim();
+    if (!v) return '';
+    return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  }
+
+  telegramHref(): string {
+    const v = this.profileUser()?.telegram?.trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    return `https://t.me/${v.replace(/^@/, '')}`;
+  }
+
+  githubHref(): string {
+    const v = this.profileUser()?.github?.trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    return `https://github.com/${v.replace(/^@/, '')}`;
+  }
+
   async addFriend(): Promise<void> {
     const target = this.profileUser();
     if (!target) return;
     const ok = await this.friendsService.sendFriendRequest(target.id);
     if (ok) this.notify('Заявка отправлена', 'success');
     else this.notify('Не удалось отправить заявку');
+  }
+
+  async acceptFriend(): Promise<void> {
+    const rel = this.relation();
+    if (!rel) return;
+    const ok = await this.friendsService.acceptRequest(rel.id);
+    if (ok) this.notify('Заявка принята', 'success');
+  }
+
+  async declineFriend(): Promise<void> {
+    const rel = this.relation();
+    if (!rel) return;
+    await this.friendsService.removeFriendship(rel.id);
+  }
+
+  async cancelOutgoing(): Promise<void> {
+    const rel = this.relation();
+    if (!rel) return;
+    await this.friendsService.removeFriendship(rel.id);
+  }
+
+  async removeFriend(): Promise<void> {
+    const rel = this.relation();
+    if (!rel) return;
+    await this.friendsService.removeFriendship(rel.id);
+    this.notify('Пользователь удалён из друзей');
   }
 }
