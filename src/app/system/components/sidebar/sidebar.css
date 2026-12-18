@@ -1,15 +1,15 @@
 :host {
-  display: flex;
+  display: block;
   flex: 0 0 var(--sidebar-w);
   width: var(--sidebar-w);
   min-width: var(--sidebar-w);
-  align-self: stretch;
 }
 
 .sidebar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  width: 100%;
+  left: 0;
+  width: var(--sidebar-w);
   height: 100vh;
   height: 100dvh;
   overflow-y: auto;
@@ -19,6 +19,8 @@
   border-right: 1px solid var(--sidebar-line);
   display: flex;
   flex-direction: column;
+  z-index: 40;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -128,7 +130,7 @@
   flex-shrink: 0;
 }
 
-/* Планшет / телефон: сворачиваем в иконочную рейку */
+/* Планшет / телефон: узкая иконочная рейка */
 @media (max-width: 820px) {
   :host {
     flex: 0 0 56px;
@@ -140,7 +142,6 @@
     width: 56px;
     padding: .75rem .25rem;
     align-items: center;
-    overflow-x: hidden;
   }
 
   .brand {
@@ -163,7 +164,7 @@
     justify-content: center;
     padding: .55rem 0;
     gap: 0;
-    font-size: 0; /* подстраховка, если где-то остался голый текст */
+    font-size: 0;
     position: relative;
   }
 

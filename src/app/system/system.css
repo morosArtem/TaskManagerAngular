@@ -7,7 +7,6 @@
   width: 100%;
   align-items: stretch;
   background: var(--bg);
-  overflow-x: clip;
 }
 
 .content {
