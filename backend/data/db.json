@@ -25,6 +25,22 @@
       "location": "Нижний Новгород",
       "github": "student",
       "createdAt": "2026-01-02T10:00:00.000Z"
+    },
+    {
+      "email": "gruaznulka@msk.com",
+      "password": "gruaznulka@msk.com",
+      "name": "Афродита",
+      "role": "user",
+      "createdAt": "2026-12-18T16:10:48.127Z",
+      "id": 3
+    },
+    {
+      "email": "test@test.com",
+      "password": "qwertyu",
+      "name": "test",
+      "role": "user",
+      "createdAt": "2026-12-18T16:11:36.713Z",
+      "id": 4
     }
   ],
   "tasks": [
@@ -41,7 +57,7 @@
     },
     {
       "title": "Написать курсач по ООП",
-      "description": "Выжить",
+      "description": "Выжитьв",
       "priority": "high",
       "status": "done",
       "assigneeId": 1,
@@ -49,6 +65,29 @@
       "createdAt": "2026-12-16T17:28:28.755Z",
       "dueDate": "2026-12-16",
       "id": 2
+    },
+    {
+      "title": "Защита КП по WEB технологиям",
+      "description": "Защита КП по WEB технологиям",
+      "priority": "high",
+      "status": "done",
+      "assigneeId": 4,
+      "createdBy": 4,
+      "createdAt": "2026-12-18T16:12:31.516Z",
+      "dueDate": "2026-12-18",
+      "id": 3,
+      "completedAt": "2026-12-18T16:15:13.263Z"
+    },
+    {
+      "title": "купить сельдерей",
+      "description": "надо срочно найти",
+      "priority": "high",
+      "status": "todo",
+      "assigneeId": 3,
+      "createdBy": 3,
+      "createdAt": "2026-12-18T16:12:37.279Z",
+      "dueDate": "2026-12-18",
+      "id": 4
     }
   ],
   "friendships": [
@@ -58,6 +97,13 @@
       "status": "accepted",
       "createdAt": "2026-12-16T17:25:47.441Z",
       "id": 1
+    },
+    {
+      "requesterId": 1,
+      "addresseeId": 4,
+      "status": "accepted",
+      "createdAt": "2026-12-18T16:14:23.552Z",
+      "id": 3
     }
   ]
 }

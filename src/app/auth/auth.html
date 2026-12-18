@@ -1,18 +1,38 @@
-<div class="auth-shell">
-  <aside class="auth-brand">
-    <div class="brand-mark">TM</div>
-
-    <div>
-      <h1>Task Manager</h1>
-      <p>Управление задачами команды: роли, приоритеты и контроль сроков в одном месте.</p>
+<div class="auth-page">
+  <header class="auth-topbar">
+    <div class="brand">
+      <span class="brand-mark">TM</span>
+      <span class="brand-name">Task Manager</span>
     </div>
 
-    <div class="brand-foot">WEB-технологии · курсовая работа</div>
-  </aside>
+    <a class="topbar-link" routerLink="/auth/rules" target="_blank" rel="noopener">
+      Правила использования
+    </a>
+  </header>
 
-  <main class="auth-panel">
-    <div class="auth-card">
-      <router-outlet />
-    </div>
+  <main class="auth-main">
+    <section class="auth-brand">
+      <div class="auth-brand-body">
+        <h1>Управление задачами команды</h1>
+        <p>
+          Роли, приоритеты, дедлайны и социальная лента прогресса друзей
+          в одном интерфейсе.
+        </p>
+
+        <ul class="auth-points">
+          <li>Ролевая модель доступа: пользователь и администратор</li>
+          <li>Личные задачи, фильтры и экспорт в JSON</li>
+          <li>Друзья, рейтинг активности и достижения</li>
+        </ul>
+      </div>
+
+      <div class="brand-foot">WEB-технологии · курсовая работа</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <router-outlet />
+      </div>
+    </section>
   </main>
 </div>

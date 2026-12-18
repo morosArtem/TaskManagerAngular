@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: .35rem;
   padding: 2rem;
   text-align: center;
   background: var(--bg);
@@ -21,23 +21,10 @@
   letter-spacing: -0.04em;
 }
 
-.error-page h1 { font-size: 1.5rem; margin-top: 0.5rem; }
+.error-page h1 { font-size: 1.5rem; margin-top: .5rem; }
 
 .error-page p {
   max-width: 420px;
   margin: 0 0 1.5rem;
   color: var(--muted);
 }
-
-.btn {
-  display: inline-block;
-  padding: 0.65rem 1.15rem;
-  border-radius: 7px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.btn:hover { background: #000; }

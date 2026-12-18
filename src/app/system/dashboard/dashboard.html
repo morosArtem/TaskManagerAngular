@@ -1,136 +1,94 @@
 <div class="dash-page">
-  <div class="page-head">
-    <span class="eyebrow">Сводка</span>
-    <h1>Привет, {{ auth.currentUser()?.name || 'гость' }}</h1>
-  </div>
-
-  @if (taskService.error() || friendsService.error()) {
-    <div class="alert-danger">
-      {{ taskService.error() || friendsService.error() }}
-    </div>
-  }
-
-  @if (taskService.loading()) {
-    <p class="loading">Загрузка данных…</p>
-  }
-
-  <!-- Счётчики моих задач -->
-  <section class="card">
-    <div class="card-head">
-      <h2>Мои задачи</h2>
-      <span class="progress-label">{{ myStats().completionRate }}% выполнено</span>
+    <div class="page-head">
+        <h1>Привет, {{ auth.currentUser()?.name || 'гость' }}</h1>
     </div>
 
-    <div class="progress">
-      <div class="progress-bar" [style.width.%]="myStats().completionRate"></div>
-    </div>
+    @if (taskService.error() || friendsService.error()) {
+        <div class="alert alert-danger">
+            {{ taskService.error() || friendsService.error() }}
+        </div>
+    }
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span class="label">Всего</span>
-        <span class="value">{{ myStats().total }}</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">К выполнению</span>
-        <span class="value">{{ myStats().todo }}</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">В работе</span>
-        <span class="value">{{ myStats().inProgress }}</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">Выполнено</span>
-        <span class="value ok">{{ myStats().done }}</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">Высокий приоритет</span>
-        <span class="value accent">{{ myStats().high }}</span>
-      </div>
-      <div class="stat-card">
-        <span class="label">Просрочено</span>
-        <span class="value danger">{{ myStats().overdue }}</span>
-      </div>
-    </div>
-  </section>
+    @if (taskService.loading()) {
+        <p class="loading">Загрузка данных…</p>
+    }
 
-  <div class="dash-grid">
-    <!-- Ближайшие дедлайны -->
-    <section class="card">
-      <div class="card-head">
-        <h2>Ближайшие дедлайны</h2>
-        <a class="link" [routerLink]="['/system', 'tasks']">Все задачи →</a>
-      </div>
-
-      <ul class="item-list">
-        @for (t of upcoming(); track t.id) {
-          <li>
-            <div class="item-main">
-              <a class="item-title" [routerLink]="['/system', 'tasks', t.id]">{{ t.title }}</a>
-              <span class="sub">
-                {{ t.dueDate | date:'dd.MM.yyyy' }} · {{ priorityLabel(t.priority) }}
-              </span>
-            </div>
-            <span class="badge" [class]="'badge-' + t.status">
-              {{ t.status | taskStatus }}
-            </span>
-          </li>
-        } @empty {
-          <li class="empty">Нет активных задач с дедлайном</li>
-        }
-      </ul>
-    </section>
-
-    <!-- Друзья и их успехи -->
     <section class="card">
         <div class="card-head">
-            <h2>Успехи друзей</h2>
-            <div class="head-links">
-                <a class="link" [routerLink]="['/system', 'feed']">Лента →</a>
-                <a class="link" [routerLink]="['/system', 'friends']">Друзья →</a>
-            </div>
+            <h2>Мои задачи</h2>
+            <span class="progress-label">{{ myStats().completionRate }}% выполнено</span>
         </div>
 
-      @if (incomingCount() > 0) {
-        <a class="incoming" [routerLink]="['/system', 'friends']">
-          У вас {{ incomingCount() }} входящ{{ incomingCount() === 1 ? 'ая заявка' : 'их заявок' }} в друзья
-        </a>
-      }
+        <div class="progress">
+            <div class="progress-bar" [style.width.%]="myStats().completionRate"></div>
+        </div>
 
-      <ul class="friend-list">
-        @for (f of friendProgress(); track f.friendshipId) {
-          <li>
-            <div class="friend-main">
-              <span class="avatar">{{ f.user.name[0] }}</span>
-              <div class="friend-info">
-                <a class="item-title" [routerLink]="['/system', 'profile', f.user.id]">
-                  {{ f.user.name }}
-                </a>
-                <span class="sub">
-                  выполнено {{ f.done }} из {{ f.total }} задач
-                  @if (f.inProgress > 0) {
-                    · в работе {{ f.inProgress }}
-                  }
-                </span>
-              </div>
-              <span class="friend-rate">{{ f.rate }}%</span>
-            </div>
-            <div class="progress small">
-              <div class="progress-bar" [style.width.%]="f.rate"></div>
-            </div>
-          </li>
-        } @empty {
-          <li class="empty">
-            Пока нет друзей. <a class="link" [routerLink]="['/system', 'friends']">Найти друзей</a>
-          </li>
-        }
-      </ul>
+        <div class="stats-grid">
+            <div class="stat-card"><span class="label">Всего</span><span class="value">{{ myStats().total }}</span></div>
+            <div class="stat-card"><span class="label">К выполнению</span><span class="value">{{ myStats().todo }}</span></div>
+            <div class="stat-card"><span class="label">В работе</span><span class="value">{{ myStats().inProgress }}</span></div>
+            <div class="stat-card"><span class="label">Выполнено</span><span class="value ok">{{ myStats().done }}</span></div>
+            <div class="stat-card"><span class="label">Высокий приоритет</span><span class="value accent">{{ myStats().high }}</span></div>
+            <div class="stat-card"><span class="label">Просрочено</span><span class="value danger">{{ myStats().overdue }}</span></div>
+        </div>
     </section>
-  </div>
 
-  @if (auth.isAdmin()) {
-    <p class="admin-hint">
-      Полная статистика по системе — в разделе
-      <a class="link" [routerLink]="['/system', 'admin']">Администрирование</a>.
-    </p>
-  }
+    <div class="dash-grid">
+        <section class="card">
+            <div class="card-head">
+                <h2>Ближайшие дедлайны</h2>
+                <a class="link" [routerLink]="['/system', 'tasks']">Все задачи</a>
+            </div>
+            <ul class="item-list">
+                @for (t of upcoming(); track t.id) {
+                    <li>
+                        <div class="item-main">
+                            <a class="item-title" [routerLink]="['/system', 'tasks', t.id]">{{ t.title }}</a>
+                            <span class="sub">{{ t.dueDate | date:'dd.MM.yyyy' }} · {{ priorityLabel(t.priority) }}</span>
+                        </div>
+                        <span class="badge" [class]="'badge-' + t.status">{{ t.status | taskStatus }}</span>
+                    </li>
+                } @empty {
+                    <li class="empty">Нет активных задач с дедлайном</li>
+                }
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Успехи друзей</h2>
+                <div class="head-links">
+                    <a class="link" [routerLink]="['/system', 'feed']">Лента</a>
+                    <a class="link" [routerLink]="['/system', 'friends']">Друзья</a>
+                </div>
+            </div>
+            @if (incomingCount() > 0) {
+                <a class="incoming" [routerLink]="['/system', 'friends']">Входящие заявки: {{ incomingCount() }}</a>
+            }
+            <ul class="friend-list">
+                @for (f of friendProgress(); track f.friendshipId) {
+                    <li>
+                        <div class="friend-main">
+                            <span class="avatar"><img src="/avatar.svg" alt="" /></span>
+                            <div class="friend-info">
+                                <a class="item-title" [routerLink]="['/system', 'profile', f.user.id]">{{ f.user.name }}</a>
+                                <span class="sub">
+                  выполнено {{ f.done }} из {{ f.total }}
+                                    @if (f.inProgress > 0) { · в работе {{ f.inProgress }} }
+                </span>
+                            </div>
+                            <span class="friend-rate">{{ f.rate }}%</span>
+                        </div>
+                        <div class="progress small"><div class="progress-bar" [style.width.%]="f.rate"></div></div>
+                    </li>
+                } @empty {
+                    <li class="empty">Пока нет друзей. <a class="link" [routerLink]="['/system', 'friends']">Найти друзей</a></li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    @if (auth.isAdmin()) {
+        <p class="admin-hint">Полная статистика — в разделе <a class="link" [routerLink]="['/system', 'admin']">Администрирование</a>.</p>
+    }
 </div>

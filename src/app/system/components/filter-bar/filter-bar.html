@@ -1,6 +1,6 @@
 <div class="filter-bar">
   <input
-    class="search"
+    class="search form-control"
     name="search"
     [ngModelOptions]="{ standalone: true }"
     [ngModel]="taskService.search()"
@@ -9,6 +9,7 @@
   />
 
   <select
+    class="form-control"
     name="status"
     [ngModelOptions]="{ standalone: true }"
     [ngModel]="taskService.statusFilter()"
@@ -21,6 +22,7 @@
   </select>
 
   <select
+    class="form-control"
     name="priority"
     [ngModelOptions]="{ standalone: true }"
     [ngModel]="taskService.priorityFilter()"

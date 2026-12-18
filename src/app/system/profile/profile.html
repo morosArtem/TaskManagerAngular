@@ -1,263 +1,389 @@
 <div class="profile-page">
     @if (profileUser(); as user) {
-        <div class="profile-header">
-            <div class="avatar-large">
-                @if (user.avatarUrl && !avatarError()) {
-                    <img [src]="user.avatarUrl" alt="Аватар" (error)="onAvatarError()" />
-                } @else {
-                    {{ user.name[0] }}
-                }
-            </div>
+        <div class="profile-shell">
 
-            <div class="profile-info">
-                <div class="name-row">
-                    <h1>{{ user.name }}</h1>
-                    <span class="role-badge">{{ user.role }}</span>
+            <!-- Обложка -->
+            <div class="profile-cover" aria-hidden="true"></div>
+
+            <!-- Шапка профиля -->
+            <header class="profile-header">
+                <div class="avatar avatar-large">
+                    @if (user.avatarUrl && !avatarError()) {
+                        <img [src]="user.avatarUrl" alt="Аватар" (error)="onAvatarError()" />
+                    } @else {
+                        <img src="/avatar.svg" alt="Аватар по умолчанию" />
+                    }
+                    <span class="avatar-plus" aria-hidden="true">+</span>
                 </div>
 
-                @if (user.status) {
-                    <p class="status-line">{{ user.status }}</p>
-                }
+                <div class="profile-info">
+                    <div class="name-row">
+                        <h1>{{ user.name }}</h1>
+                        <span class="role-badge">{{ user.role }}</span>
+                    </div>
 
-                @if (user.bio) {
-                    <p class="bio">{{ user.bio }}</p>
-                }
+                    <div class="meta-inline">
+                        @if (user.status) {
+                            <span class="meta-chip">{{ user.status }}</span>
+                        }
+                        @if (user.occupation) {
+                            <span class="meta-chip">{{ user.occupation }}</span>
+                        }
+                        @if (user.location) {
+                            <span class="meta-chip">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                </svg>
+                                {{ user.location }}
+              </span>
+                        }
+                        @if (user.birthday) {
+                            <span class="meta-chip">{{ user.birthday }}</span>
+                        }
+                    </div>
 
-                <div class="meta-grid">
-                    @if (canSeeEmail()) {
-                        <span class="meta-item">
-              <span class="meta-label">Email</span>{{ user.email }}
-            </span>
-                    }
-                    @if (auth.isAdmin()) {
-                        <span class="meta-item"><span class="meta-label">ID</span>{{ user.id }}</span>
-                    }
-                    @if (user.occupation) {
-                        <span class="meta-item"><span class="meta-label">Занятие</span>{{ user.occupation }}</span>
-                    }
-                    @if (user.location) {
-                        <span class="meta-item"><span class="meta-label">Город</span>{{ user.location }}</span>
-                    }
-                    @if (user.birthday) {
-                        <span class="meta-item"><span class="meta-label">День рождения</span>{{ user.birthday }}</span>
-                    }
-                    @if (user.createdAt) {
-                        <span class="meta-item"><span class="meta-label">С нами</span>{{ user.createdAt | date:'dd.MM.yyyy' }}</span>
-                    }
-                    @if (user.website) {
-                        <span class="meta-item">
-              <span class="meta-label">Сайт</span>
-              <a [href]="websiteHref()" target="_blank" rel="noopener">{{ user.website }}</a>
-            </span>
-                    }
-                    @if (user.telegram) {
-                        <span class="meta-item">
-              <span class="meta-label">Telegram</span>
-              <a [href]="telegramHref()" target="_blank" rel="noopener">{{ user.telegram }}</a>
-            </span>
-                    }
-                    @if (user.github) {
-                        <span class="meta-item">
-              <span class="meta-label">GitHub</span>
-              <a [href]="githubHref()" target="_blank" rel="noopener">{{ user.github }}</a>
-            </span>
+                    @if (user.bio) {
+                        <p class="bio">{{ user.bio }}</p>
                     }
                 </div>
 
-                <div class="friends-block">
-                    <span class="friends-count">Друзей: {{ friendsCount() }}</span>
+                <div class="profile-actions">
+                    @if (isOwnProfile()) {
+                        <button class="btn btn-primary" type="button" (click)="showEdit.set(!showEdit())">
+                            {{ showEdit() ? 'Закрыть редактирование' : 'Редактировать профиль' }}
+                        </button>
+                    }
 
                     @if (!isOwnProfile()) {
                         @let rel = relation();
-
                         @if (!rel) {
-                            <button class="btn-primary" type="button" (click)="addFriend()">
-                                Добавить в друзья
-                            </button>
+                            <button class="btn btn-primary" type="button" (click)="addFriend()">Добавить в друзья</button>
                         } @else if (rel.status === 'pending' && rel.direction === 'out') {
                             <span class="rel-badge pending">Заявка отправлена</span>
-                            <button class="btn-secondary" type="button" (click)="cancelOutgoing()">Отменить</button>
+                            <button class="btn btn-secondary" type="button" (click)="cancelOutgoing()">Отменить</button>
                         } @else if (rel.status === 'pending' && rel.direction === 'in') {
-                            <button class="btn-primary" type="button" (click)="acceptFriend()">Принять</button>
-                            <button class="btn-secondary" type="button" (click)="declineFriend()">Отклонить</button>
+                            <button class="btn btn-primary" type="button" (click)="acceptFriend()">Принять</button>
+                            <button class="btn btn-secondary" type="button" (click)="declineFriend()">Отклонить</button>
                         } @else if (rel.status === 'accepted') {
                             <span class="rel-badge friend">В друзьях</span>
-                            <button class="btn-secondary" type="button" (click)="removeFriend()">Удалить из друзей</button>
+                            <button class="btn btn-secondary" type="button" (click)="removeFriend()">Удалить из друзей</button>
                         }
                     }
                 </div>
+            </header>
+
+            @if (notice()?.text) {
+                <div class="alert" [class.alert-success]="notice()?.type === 'success'" [class.alert-danger]="notice()?.type === 'danger'">
+                    {{ notice()?.text }}
+                </div>
+            }
+
+            <!-- Форма редактирования -->
+            @if (isOwnProfile() && showEdit()) {
+                <section class="card edit-profile">
+                    <div class="section-head">
+                        <h2>Редактировать профиль</h2>
+                        <button class="btn btn-ghost btn-sm" type="button" (click)="showEdit.set(false)">Свернуть</button>
+                    </div>
+
+                    <form #form="ngForm" (ngSubmit)="save(form)" novalidate>
+                        <div class="row-2">
+                            <div class="field" [class.has-error]="nameCtrl.invalid && nameCtrl.touched">
+                                <label for="name">Имя</label>
+                                <input id="name" class="form-control" name="name" #nameCtrl="ngModel" required
+                                       [ngModel]="name()" (ngModelChange)="name.set($event)" />
+                                @if (nameCtrl.invalid && nameCtrl.touched) {
+                                    <span class="error-text">Имя обязательно</span>
+                                }
+                            </div>
+
+                            <div class="field" [class.has-error]="emailCtrl.invalid && emailCtrl.touched">
+                                <label for="email">Email</label>
+                                <input id="email" class="form-control" name="email" #emailCtrl="ngModel" type="email" required
+                                       [ngModel]="email()" (ngModelChange)="email.set($event)" />
+                                @if (emailCtrl.invalid && emailCtrl.touched) {
+                                    <span class="error-text">
+                    @if (emailCtrl.errors?.['required']) { Email обязателен }
+                                        @if (emailCtrl.errors?.['email']) { Некорректный email }
+                  </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="status">Статус</label>
+                            <input id="status" class="form-control" name="status" maxlength="80"
+                                   placeholder="Например: Планирую спринт"
+                                   [ngModel]="status()" (ngModelChange)="status.set($event)" />
+                        </div>
+
+                        <div class="field">
+                            <label for="bio">О себе</label>
+                            <textarea id="bio" class="form-control" name="bio" rows="3" maxlength="300"
+                                      [ngModel]="bio()" (ngModelChange)="bio.set($event)"></textarea>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="field">
+                                <label for="occupation">Род деятельности</label>
+                                <input id="occupation" class="form-control" name="occupation"
+                                       [ngModel]="occupation()" (ngModelChange)="occupation.set($event)" />
+                            </div>
+                            <div class="field">
+                                <label for="location">Город</label>
+                                <input id="location" class="form-control" name="location"
+                                       [ngModel]="location()" (ngModelChange)="location.set($event)" />
+                            </div>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="field">
+                                <label for="birthday">День рождения</label>
+                                <input id="birthday" class="form-control" name="birthday" type="date"
+                                       [ngModel]="birthday()" (ngModelChange)="birthday.set($event)" />
+                            </div>
+                            <div class="field">
+                                <label for="avatarUrl">URL аватара</label>
+                                <input id="avatarUrl" class="form-control" name="avatarUrl" type="url"
+                                       [ngModel]="avatarUrl()" (ngModelChange)="avatarUrl.set($event)"
+                                       placeholder="https://..." />
+                            </div>
+                        </div>
+
+                        <div class="row-3">
+                            <div class="field">
+                                <label for="website">Сайт</label>
+                                <input id="website" class="form-control" name="website"
+                                       [ngModel]="website()" (ngModelChange)="website.set($event)"
+                                       placeholder="example.com" />
+                            </div>
+                            <div class="field">
+                                <label for="telegram">Telegram</label>
+                                <input id="telegram" class="form-control" name="telegram"
+                                       [ngModel]="telegram()" (ngModelChange)="telegram.set($event)"
+                                       placeholder="@username" />
+                            </div>
+                            <div class="field">
+                                <label for="github">GitHub</label>
+                                <input id="github" class="form-control" name="github"
+                                       [ngModel]="github()" (ngModelChange)="github.set($event)"
+                                       placeholder="username" />
+                            </div>
+                        </div>
+
+                        <h3>Смена пароля</h3>
+
+                        <div class="row-2">
+                            <div class="field">
+                                <label for="newPassword">Новый пароль</label>
+                                <input id="newPassword" class="form-control" name="newPassword" type="password"
+                                       [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" minlength="6" />
+                            </div>
+                            <div class="field">
+                                <label for="confirmPassword">Подтверждение пароля</label>
+                                <input id="confirmPassword" class="form-control" name="confirmPassword" type="password"
+                                       [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" />
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Сохранить</button>
+                        </div>
+                    </form>
+                </section>
+            }
+
+            <!-- Контент: 2 колонки -->
+            <div class="profile-grid">
+
+                <!-- Левая колонка: блоки просто идут друг под другом -->
+                <div class="profile-main">
+
+                    <!-- Активность -->
+                    @if (profileStats(); as st) {
+                        <section class="card stats-card">
+                            <div class="section-head">
+                                <h2>Активность</h2>
+                                <span class="section-hint">{{ st.rate }}% выполнения</span>
+                            </div>
+
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <span class="label">Всего задач</span>
+                                    <span class="value">{{ st.total }}</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="label">Выполнено</span>
+                                    <span class="value ok">{{ st.done }}</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="label">В работе</span>
+                                    <span class="value">{{ st.inProgress }}</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="label">К выполнению</span>
+                                    <span class="value">{{ st.todo }}</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="label">Просрочено</span>
+                                    <span class="value danger">{{ st.overdue }}</span>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="label">% выполнения</span>
+                                    <span class="value accent">{{ st.rate }}%</span>
+                                </div>
+                            </div>
+
+                            <div class="progress">
+                                <div class="progress-bar" [style.width.%]="st.rate"></div>
+                            </div>
+                        </section>
+                    }
+
+                    <!-- Достижения -->
+                    <section class="card achievements-card">
+                        <div class="section-head">
+                            <h2>Достижения <span class="sub-count">{{ unlockedAchievements() }} / {{ achievements().length }}</span></h2>
+                        </div>
+
+                        <div class="achievements-grid">
+                            @for (a of achievements(); track a.id) {
+                                <div class="achievement" [class.locked]="!a.unlocked" [title]="a.description">
+                  <span class="ach-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l2.6 6.8L21 9.2l-5 4.3 1.6 6.7L12 16.7 6.4 20.2 8 13.5 3 9.2l6.4-.4z"/>
+                    </svg>
+                  </span>
+                                    <div class="ach-text">
+                                        <strong>{{ a.title }}</strong>
+                                        <span>{{ a.description }}</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+
+                    <!-- О себе -->
+                    <section class="card about-card">
+                        <div class="section-head">
+                            <h2>О себе</h2>
+                        </div>
+
+                        <div class="meta-grid">
+                            @if (canSeeEmail()) {
+                                <span class="meta-item"><span class="meta-label">Email</span>{{ user.email }}</span>
+                            }
+                            @if (auth.isAdmin()) {
+                                <span class="meta-item"><span class="meta-label">ID</span>{{ user.id }}</span>
+                            }
+                            @if (user.occupation) {
+                                <span class="meta-item"><span class="meta-label">Занятие</span>{{ user.occupation }}</span>
+                            }
+                            @if (user.location) {
+                                <span class="meta-item"><span class="meta-label">Город</span>{{ user.location }}</span>
+                            }
+                            @if (user.birthday) {
+                                <span class="meta-item"><span class="meta-label">День рождения</span>{{ user.birthday }}</span>
+                            }
+                            @if (user.createdAt) {
+                                <span class="meta-item"><span class="meta-label">С нами</span>{{ user.createdAt | date:'dd.MM.yyyy' }}</span>
+                            }
+                            @if (user.website) {
+                                <span class="meta-item"><span class="meta-label">Сайт</span><a [href]="websiteHref()" target="_blank" rel="noopener">{{ user.website }}</a></span>
+                            }
+                            @if (user.telegram) {
+                                <span class="meta-item"><span class="meta-label">Telegram</span><a [href]="telegramHref()" target="_blank" rel="noopener">{{ user.telegram }}</a></span>
+                            }
+                            @if (user.github) {
+                                <span class="meta-item"><span class="meta-label">GitHub</span><a [href]="githubHref()" target="_blank" rel="noopener">{{ user.github }}</a></span>
+                            }
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Правая колонка -->
+                <aside class="profile-aside">
+
+                    <section class="card aside-banner">
+                        <div class="banner-body">
+                            <svg class="banner-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2l2.6 6.8L21 9.2l-5 4.3 1.6 6.7L12 16.7 6.4 20.2 8 13.5 3 9.2l6.4-.4z"/>
+                            </svg>
+                            <div>
+                                <strong>Профиль Task Manager</strong>
+                                <span>
+                  @if (profileStats(); as st) {
+                      выполнено {{ st.done }} из {{ st.total }} задач
+                  } @else {
+                      статистика недоступна
+                  }
+                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card aside-moment">
+                        <h2>Дружба</h2>
+
+                        <div class="moment-row">
+                            <div class="moment-circle">
+                                <img src="/avatar.svg" alt="" />
+                            </div>
+                            <div class="moment-info">
+                                <strong>Друзей: {{ friendsCount() }}</strong>
+                                <span>
+                  @if (isOwnProfile()) {
+                      Ваш круг общения
+                  } @else {
+                      Связь с пользователем
+                  }
+                </span>
+                            </div>
+                        </div>
+
+                        @if (!isOwnProfile()) {
+                            @let rel = relation();
+                            <div class="aside-actions">
+                                @if (!rel) {
+                                    <button class="btn btn-primary btn-block" type="button" (click)="addFriend()">Добавить в друзья</button>
+                                } @else if (rel.status === 'pending' && rel.direction === 'out') {
+                                    <span class="rel-badge pending">Заявка отправлена</span>
+                                    <button class="btn btn-secondary btn-block" type="button" (click)="cancelOutgoing()">Отменить заявку</button>
+                                } @else if (rel.status === 'pending' && rel.direction === 'in') {
+                                    <button class="btn btn-primary btn-block" type="button" (click)="acceptFriend()">Принять заявку</button>
+                                    <button class="btn btn-secondary btn-block" type="button" (click)="declineFriend()">Отклонить</button>
+                                } @else if (rel.status === 'accepted') {
+                                    <span class="rel-badge friend">В друзьях</span>
+                                    <button class="btn btn-secondary btn-block" type="button" (click)="removeFriend()">Удалить из друзей</button>
+                                }
+                            </div>
+                        }
+                    </section>
+
+                    <section class="card aside-achievements">
+                        <div class="section-head">
+                            <h2>Достижения</h2>
+                            <span class="sub-count">{{ unlockedAchievements() }} / {{ achievements().length }}</span>
+                        </div>
+
+                        <div class="mini-ach-list">
+                            @for (a of achievements(); track a.id) {
+                                <div class="mini-ach" [class.locked]="!a.unlocked" [title]="a.description">
+                                    <span class="mini-ach-dot" aria-hidden="true"></span>
+                                    <span class="mini-ach-title">{{ a.title }}</span>
+                                </div>
+                            }
+                        </div>
+                    </section>
+
+                </aside>
             </div>
         </div>
-
-        @if (notice()?.text) {
-            <div class="alert" [class.alert-success]="notice()?.type === 'success'" [class.alert-danger]="notice()?.type === 'danger'">
-                {{ notice()?.text }}
-            </div>
-        }
-
-        @if (profileStats(); as st) {
-            <section class="card stats-card">
-                <h2>Активность</h2>
-                <div class="stats-grid">
-                    <div class="stat">
-                        <span class="label">Всего задач</span>
-                        <span class="value">{{ st.total }}</span>
-                    </div>
-                    <div class="stat">
-                        <span class="label">Выполнено</span>
-                        <span class="value ok">{{ st.done }}</span>
-                    </div>
-                    <div class="stat">
-                        <span class="label">В работе</span>
-                        <span class="value">{{ st.inProgress }}</span>
-                    </div>
-                    <div class="stat">
-                        <span class="label">К выполнению</span>
-                        <span class="value">{{ st.todo }}</span>
-                    </div>
-                    <div class="stat">
-                        <span class="label">Просрочено</span>
-                        <span class="value danger">{{ st.overdue }}</span>
-                    </div>
-                    <div class="stat">
-                        <span class="label">% выполнения</span>
-                        <span class="value accent">{{ st.rate }}%</span>
-                    </div>
-                </div>
-            </section>
-        }
-
-        <section class="card achievements-card">
-            <h2>
-                Достижения
-                <span class="sub-count">{{ unlockedAchievements() }} / {{ achievements().length }}</span>
-            </h2>
-
-            <div class="achievements-grid">
-                @for (a of achievements(); track a.id) {
-                    <div class="achievement" [class.locked]="!a.unlocked" [title]="a.description">
-                        <span class="ach-icon">{{ a.icon }}</span>
-                        <div class="ach-text">
-                            <strong>{{ a.title }}</strong>
-                            <span>{{ a.description }}</span>
-                        </div>
-                    </div>
-                }
-            </div>
-        </section>
-
-        @if (isOwnProfile()) {
-            <section class="card edit-profile">
-                <h2>Редактировать профиль</h2>
-
-                <form #form="ngForm" (ngSubmit)="save(form)" novalidate>
-                    <div class="field" [class.has-error]="nameCtrl.invalid && nameCtrl.touched">
-                        <label for="name">Имя</label>
-                        <input id="name" name="name" #nameCtrl="ngModel" required
-                               [ngModel]="name()" (ngModelChange)="name.set($event)" />
-                        @if (nameCtrl.invalid && nameCtrl.touched) {
-                            <span class="error-text">Имя обязательно</span>
-                        }
-                    </div>
-
-                    <div class="field" [class.has-error]="emailCtrl.invalid && emailCtrl.touched">
-                        <label for="email">Email</label>
-                        <input id="email" name="email" #emailCtrl="ngModel" type="email" required
-                               [ngModel]="email()" (ngModelChange)="email.set($event)" />
-                        @if (emailCtrl.invalid && emailCtrl.touched) {
-                            <span class="error-text">
-                @if (emailCtrl.errors?.['required']) { Email обязателен }
-                                @if (emailCtrl.errors?.['email']) { Некорректный email }
-              </span>
-                        }
-                    </div>
-
-                    <div class="field">
-                        <label for="status">Статус</label>
-                        <input id="status" name="status" maxlength="80"
-                               placeholder="Например: Планирую спринт"
-                               [ngModel]="status()" (ngModelChange)="status.set($event)" />
-                    </div>
-
-                    <div class="field">
-                        <label for="bio">О себе</label>
-                        <textarea id="bio" name="bio" rows="3" maxlength="300"
-                                  [ngModel]="bio()" (ngModelChange)="bio.set($event)"></textarea>
-                    </div>
-
-                    <div class="row-2">
-                        <div class="field">
-                            <label for="occupation">Род деятельности</label>
-                            <input id="occupation" name="occupation"
-                                   [ngModel]="occupation()" (ngModelChange)="occupation.set($event)" />
-                        </div>
-                        <div class="field">
-                            <label for="location">Город</label>
-                            <input id="location" name="location"
-                                   [ngModel]="location()" (ngModelChange)="location.set($event)" />
-                        </div>
-                    </div>
-
-                    <div class="row-2">
-                        <div class="field">
-                            <label for="birthday">День рождения</label>
-                            <input id="birthday" name="birthday" type="date"
-                                   [ngModel]="birthday()" (ngModelChange)="birthday.set($event)" />
-                        </div>
-                        <div class="field">
-                            <label for="avatarUrl">URL аватара</label>
-                            <input id="avatarUrl" name="avatarUrl" type="url"
-                                   [ngModel]="avatarUrl()" (ngModelChange)="avatarUrl.set($event)"
-                                   placeholder="https://..." />
-                        </div>
-                    </div>
-
-                    <div class="row-3">
-                        <div class="field">
-                            <label for="website">Сайт</label>
-                            <input id="website" name="website"
-                                   [ngModel]="website()" (ngModelChange)="website.set($event)"
-                                   placeholder="example.com" />
-                        </div>
-                        <div class="field">
-                            <label for="telegram">Telegram</label>
-                            <input id="telegram" name="telegram"
-                                   [ngModel]="telegram()" (ngModelChange)="telegram.set($event)"
-                                   placeholder="@username" />
-                        </div>
-                        <div class="field">
-                            <label for="github">GitHub</label>
-                            <input id="github" name="github"
-                                   [ngModel]="github()" (ngModelChange)="github.set($event)"
-                                   placeholder="username" />
-                        </div>
-                    </div>
-
-                    <h3>Смена пароля</h3>
-
-                    <div class="row-2">
-                        <div class="field">
-                            <label for="newPassword">Новый пароль</label>
-                            <input id="newPassword" name="newPassword" type="password"
-                                   [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" minlength="6" />
-                        </div>
-                        <div class="field">
-                            <label for="confirmPassword">Подтверждение пароля</label>
-                            <input id="confirmPassword" name="confirmPassword" type="password"
-                                   [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" />
-                        </div>
-                    </div>
-
-                    <div class="actions">
-                        <button type="submit" [disabled]="form.invalid">Сохранить</button>
-                    </div>
-                </form>
-            </section>
-        }
     } @else {
         <div class="not-found">
             <h1>Профиль не найден</h1>
-            <a routerLink="/system/dashboard">На главную</a>
+            <a routerLink="/system/dashboard" class="btn btn-primary">На главную</a>
         </div>
     }
 </div>

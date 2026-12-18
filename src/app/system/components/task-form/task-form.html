@@ -3,6 +3,7 @@
     <label for="task-title">Название</label>
     <input
       id="task-title"
+      class="form-control"
       name="title"
       #titleCtrl="ngModel"
       [ngModel]="title()"
@@ -24,6 +25,7 @@
     <label for="task-description">Описание</label>
     <input
       id="task-description"
+      class="form-control"
       name="description"
       [ngModel]="description()"
       (ngModelChange)="description.set($event)"
@@ -36,6 +38,7 @@
     <label for="task-priority">Приоритет</label>
     <select
       id="task-priority"
+      class="form-control"
       name="priority"
       [ngModel]="priority()"
       (ngModelChange)="priority.set($event)"
@@ -48,6 +51,6 @@
 
   <div class="field btn-field">
     <span class="label" aria-hidden="true">&nbsp;</span>
-    <button type="submit" [disabled]="form.invalid">Добавить</button>
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Добавить</button>
   </div>
 </form>

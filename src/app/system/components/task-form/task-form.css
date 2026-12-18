@@ -2,81 +2,30 @@
 
 form {
   display: grid;
-  grid-template-columns: 1.1fr 1.4fr 0.8fr 1fr auto;
-  gap: 0.75rem;
-  align-items: start;
-  padding: 1rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 150px auto;
+  gap: .55rem;
+  align-items: end;
+  padding: .75rem .85rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.field label {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-input, select {
-  width: 100%;
-  height: 37px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-input:focus, select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(201, 71, 31, 0.12);
-}
-
-.has-error input {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12);
-}
-
-.error-text {
-  color: var(--danger);
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-button {
-  height: 37px;
-  padding: 0 1.1rem;
-  border: 0;
-  border-radius: 7px;
-  background: var(--ink);
-  color: #fff;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-button:hover:not(:disabled) { background: #000; }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+form .form-control { height: 32px; padding: 0 .65rem; }
+.btn-field .label { visibility: hidden; }
+.btn-field .btn { height: 32px; padding: 0 1rem; }
 
 @media (max-width: 960px) {
   form { grid-template-columns: 1fr 1fr; }
   .btn-field { grid-column: span 2; }
 }
 @media (max-width: 600px) {
-  form { grid-template-columns: 1fr; }
+  form {
+    grid-template-columns: 1fr;
+    padding: .65rem;
+    gap: .5rem;
+  }
   .btn-field { grid-column: auto; }
+  .btn-field .label { display: none; }
+  .btn-field .btn { width: 100%; height: 34px; }
 }

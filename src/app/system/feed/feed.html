@@ -1,17 +1,19 @@
 <div class="feed-page">
   <div class="page-head">
-    <span class="eyebrow">Социальное</span>
     <h1>Лента друзей</h1>
   </div>
 
   <div class="feed-grid">
     <section class="card">
       <h2>События друзей</h2>
-
       <ul class="feed-list">
         @for (item of feedItems(); track item.id) {
           <li>
-            <span class="feed-icon">{{ item.icon }}</span>
+            <span class="feed-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21s-6.7-4.35-9-8.2C1 9.9 2.2 6.2 5.6 5.5c2-.4 3.9.6 4.9 2.1 1-1.5 2.9-2.5 4.9-2.1 3.4.7 4.6 4.4 2.6 7.3C18.7 16.65 12 21 12 21z"/>
+              </svg>
+            </span>
             <div class="feed-body">
               <p class="feed-text">
                 {{ item.text }}
@@ -23,25 +25,22 @@
             </div>
           </li>
         } @empty {
-          <li class="empty">Пока нет событий. Добавьте друзей и выполняйте задачи.</li>
+          <li class="empty">Пока нет событий.</li>
         }
       </ul>
     </section>
 
     <section class="card">
       <h2>Рейтинг друзей</h2>
-
       <ul class="rating-list">
-        @for (r of friendRatings(); track r.user.id) {
+        @for (r of friendRatings(); track r.user.id; let i = $index) {
           <li>
-            <span class="medal">{{ r.medal || '·' }}</span>
-            <span class="avatar">{{ r.user.name[0] }}</span>
+            <span class="medal" [class.top1]="i === 0" [class.top2]="i === 1" [class.top3]="i === 2">{{ i + 1 }}</span>
+            <span class="avatar"><img src="/avatar.svg" alt="" /></span>
             <div class="rating-info">
               <a class="rating-name" [routerLink]="['/system', 'profile', r.user.id]">{{ r.user.name }}</a>
               <span class="sub">
-                выполнено {{ r.done }} из {{ r.total }}
-                · за неделю {{ r.weekDone }}
-                · ★ {{ r.achievements }}
+                выполнено {{ r.done }} из {{ r.total }} · за неделю {{ r.weekDone }} · достижений {{ r.achievements }}
               </span>
             </div>
             <span class="rating-rate">{{ r.rate }}%</span>
@@ -55,19 +54,10 @@
 
   <section class="card">
     <h2>Вы и друзья</h2>
-    <div class="compare-grid">
-      <div class="compare-item">
-        <span class="label">Вы выполнили</span>
-        <span class="value accent">{{ myStats().done }}</span>
-      </div>
-      <div class="compare-item">
-        <span class="label">Среднее у друзей</span>
-        <span class="value">{{ friendsAvgDone() }}</span>
-      </div>
-      <div class="compare-item">
-        <span class="label">Ваш % выполнения</span>
-        <span class="value ok">{{ myStats().rate }}%</span>
-      </div>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="label">Вы выполнили</span><span class="value accent">{{ myStats().done }}</span></div>
+      <div class="stat-card"><span class="label">Среднее у друзей</span><span class="value">{{ friendsAvgDone() }}</span></div>
+      <div class="stat-card"><span class="label">Ваш % выполнения</span><span class="value ok">{{ myStats().rate }}%</span></div>
     </div>
   </section>
 </div>

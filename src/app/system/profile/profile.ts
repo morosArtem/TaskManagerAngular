@@ -26,6 +26,9 @@ export class Profile implements OnInit {
 
   userId = signal<number | null>(null);
 
+  /** Показывать ли форму редактирования (только свой профиль) */
+  readonly showEdit = signal(false);
+
   name = signal('');
   email = signal('');
   bio = signal('');
@@ -121,6 +124,7 @@ export class Profile implements OnInit {
       const id = idParam ? Number(idParam) : null;
       this.userId.set(id !== null && !isNaN(id) ? id : null);
       this.avatarError.set(false);
+      this.showEdit.set(false);
 
       if (this.isOwnProfile()) {
         const me = this.auth.currentUser();
