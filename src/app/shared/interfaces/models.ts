@@ -31,6 +31,7 @@ export interface Task {
   createdBy: number;
   createdAt: string;
   dueDate: string;
+  completedAt?: string;
 }
 
 export type FriendshipStatus = 'pending' | 'accepted';
@@ -46,4 +47,12 @@ export interface Friendship {
 export interface Message {
   type: 'danger' | 'success' | 'info';
   text: string;
+}
+
+export interface Achievement {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
 }

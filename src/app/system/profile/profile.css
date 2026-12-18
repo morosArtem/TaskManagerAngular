@@ -271,3 +271,71 @@ button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
   .row-2, .row-3 { grid-template-columns: 1fr; }
   .card { padding: 1.1rem; }
 }
+
+/* --- Достижения --- */
+.achievements-card .sub-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: 0.4rem;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.achievement {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.achievement:not(.locked):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.achievement.locked {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
+.ach-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.achievement:not(.locked) .ach-icon {
+  background: var(--accent);
+}
+
+.ach-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.ach-text strong {
+  font-size: 0.86rem;
+}
+
+.ach-text span {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.3;
+}

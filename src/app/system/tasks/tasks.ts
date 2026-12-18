@@ -38,4 +38,16 @@ export class Tasks implements OnInit {
   async onRemove(id: number): Promise<void> {
     await this.taskService.deleteTask(id);
   }
+
+  exportJson(): void {
+    const data = JSON.stringify(this.taskService.filteredTasks(), null, 2);
+    const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tasks-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 }

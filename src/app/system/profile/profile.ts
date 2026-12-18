@@ -2,7 +2,14 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { UserService, AuthService, FriendsService, TaskService, User } from '../../shared';
+import {
+  UserService,
+  AuthService,
+  FriendsService,
+  TaskService,
+  User,
+  buildAchievements
+} from '../../shared';
 
 @Component({
   selector: 'app-profile',
@@ -54,8 +61,11 @@ export class Profile implements OnInit {
     if (!target) return 0;
     return this.friendsService
         .friendships()
-        .filter(f => f.status === 'accepted' && (f.requesterId === target.id || f.addresseeId === target.id))
-        .length;
+        .filter(
+            f =>
+                f.status === 'accepted' &&
+                (f.requesterId === target.id || f.addresseeId === target.id)
+        ).length;
   });
 
   canSeeEmail = computed(() => {
@@ -82,14 +92,28 @@ export class Profile implements OnInit {
     const done = list.filter(t => t.status === 'done').length;
     const inProgress = list.filter(t => t.status === 'in_progress').length;
     const todo = list.filter(t => t.status === 'todo').length;
-    const overdue = list.filter(t => t.status !== 'done' && !!t.dueDate && t.dueDate < today).length;
+    const overdue = list.filter(
+        t => t.status !== 'done' && !!t.dueDate && t.dueDate < today
+    ).length;
     const rate = total ? Math.round((done / total) * 100) : 0;
     return { total, done, inProgress, todo, overdue, rate };
   });
 
+  achievements = computed(() => {
+    const target = this.profileUser();
+    if (!target) return [];
+    const tasks = this.taskService.tasks().filter(t => t.createdBy === target.id);
+    return buildAchievements(tasks, this.friendsCount(), target);
+  });
+
+  unlockedAchievements = computed(
+      () => this.achievements().filter(a => a.unlocked).length
+  );
+
   async ngOnInit(): Promise<void> {
     if (!this.userService.users().length) await this.userService.loadUsers();
-    if (!this.friendsService.friendships().length) await this.friendsService.loadFriendships();
+    if (!this.friendsService.friendships().length)
+      await this.friendsService.loadFriendships();
     if (!this.taskService.tasks().length) await this.taskService.loadTasks();
 
     this.route.paramMap.subscribe(params => {

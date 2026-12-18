@@ -1,0 +1,73 @@
+<div class="feed-page">
+  <div class="page-head">
+    <span class="eyebrow">Социальное</span>
+    <h1>Лента друзей</h1>
+  </div>
+
+  <div class="feed-grid">
+    <section class="card">
+      <h2>События друзей</h2>
+
+      <ul class="feed-list">
+        @for (item of feedItems(); track item.id) {
+          <li>
+            <span class="feed-icon">{{ item.icon }}</span>
+            <div class="feed-body">
+              <p class="feed-text">
+                {{ item.text }}
+                @if (item.friend) {
+                  <a class="feed-link" [routerLink]="['/system', 'profile', item.friend.id]">профиль</a>
+                }
+              </p>
+              <span class="feed-date">{{ item.date | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">Пока нет событий. Добавьте друзей и выполняйте задачи.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Рейтинг друзей</h2>
+
+      <ul class="rating-list">
+        @for (r of friendRatings(); track r.user.id) {
+          <li>
+            <span class="medal">{{ r.medal || '·' }}</span>
+            <span class="avatar">{{ r.user.name[0] }}</span>
+            <div class="rating-info">
+              <a class="rating-name" [routerLink]="['/system', 'profile', r.user.id]">{{ r.user.name }}</a>
+              <span class="sub">
+                выполнено {{ r.done }} из {{ r.total }}
+                · за неделю {{ r.weekDone }}
+                · ★ {{ r.achievements }}
+              </span>
+            </div>
+            <span class="rating-rate">{{ r.rate }}%</span>
+          </li>
+        } @empty {
+          <li class="empty">Друзей пока нет</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Вы и друзья</h2>
+    <div class="compare-grid">
+      <div class="compare-item">
+        <span class="label">Вы выполнили</span>
+        <span class="value accent">{{ myStats().done }}</span>
+      </div>
+      <div class="compare-item">
+        <span class="label">Среднее у друзей</span>
+        <span class="value">{{ friendsAvgDone() }}</span>
+      </div>
+      <div class="compare-item">
+        <span class="label">Ваш % выполнения</span>
+        <span class="value ok">{{ myStats().rate }}%</span>
+      </div>
+    </div>
+  </section>
+</div>

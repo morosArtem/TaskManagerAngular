@@ -140,3 +140,14 @@ form {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+.rules-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  margin-left: 0.2rem;
+}
+
+.rules-link:hover {
+  color: var(--accent-dark);
+}

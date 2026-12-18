@@ -1,7 +1,14 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { FriendsService, AuthService, UserService, User } from '../../shared';
+import {
+  FriendsService,
+  AuthService,
+  UserService,
+  TaskService,
+  buildAchievements,
+  User
+} from '../../shared';
 
 @Component({
   selector: 'app-friends',
@@ -13,11 +20,11 @@ export class Friends implements OnInit {
   friendsService = inject(FriendsService);
   auth = inject(AuthService);
   userService = inject(UserService);
+  taskService = inject(TaskService);
 
   email = signal('');
   notice = signal<{ type: 'success' | 'danger'; text: string } | null>(null);
 
-  /** Пользователи, с которыми ещё нет связи (не друзья и нет заявок) */
   otherUsers = computed<User[]>(() => {
     const me = this.auth.currentUser();
     if (!me) return [];
@@ -33,13 +40,32 @@ export class Friends implements OnInit {
       .filter(u => u.id !== me.id && !related.has(u.id));
   });
 
+  /** Количество открытых достижений у каждого друга */
+  friendAchievements = computed(() => {
+    const map = new Map<number, number>();
+    const allTasks = this.taskService.tasks();
+    const allFriendships = this.friendsService.friendships();
+
+    for (const f of this.friendsService.friends()) {
+      const tasks = allTasks.filter(t => t.createdBy === f.user.id);
+      const friendCount = allFriendships.filter(
+        x =>
+          x.status === 'accepted' &&
+          (x.requesterId === f.user.id || x.addresseeId === f.user.id)
+      ).length;
+      const unlocked = buildAchievements(tasks, friendCount, f.user).filter(
+        a => a.unlocked
+      ).length;
+      map.set(f.user.id, unlocked);
+    }
+    return map;
+  });
+
   async ngOnInit(): Promise<void> {
-    if (!this.userService.users().length) {
-      await this.userService.loadUsers();
-    }
-    if (!this.friendsService.friendships().length) {
+    if (!this.userService.users().length) await this.userService.loadUsers();
+    if (!this.friendsService.friendships().length)
       await this.friendsService.loadFriendships();
-    }
+    if (!this.taskService.tasks().length) await this.taskService.loadTasks();
   }
 
   private notify(text: string, type: 'success' | 'danger' = 'danger'): void {
@@ -92,11 +118,8 @@ export class Friends implements OnInit {
 
   async addUser(user: User): Promise<void> {
     const ok = await this.friendsService.sendFriendRequest(user.id);
-    if (ok) {
-      this.notify(`Заявка отправлена пользователю ${user.name}`, 'success');
-    } else {
-      this.notify('Не удалось отправить заявку');
-    }
+    if (ok) this.notify(`Заявка отправлена пользователю ${user.name}`, 'success');
+    else this.notify('Не удалось отправить заявку');
   }
 
   async accept(friendshipId: number): Promise<void> {

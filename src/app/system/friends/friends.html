@@ -99,35 +99,36 @@
     </section>
   </div>
 
-  <section class="card">
-    <h2>Мои друзья</h2>
+    <section class="card">
+        <h2>Мои друзья</h2>
 
-    <ul class="user-list">
-      @for (item of friendsService.friends(); track item.friendshipId) {
-        <li>
-          <div class="user-info">
-            <span class="avatar accent">{{ item.user.name[0] }}</span>
-            <div>
-              <strong>
-                <a [routerLink]="['/system', 'profile', item.user.id]">{{ item.user.name }}</a>
-              </strong>
-              <span class="sub">
-                {{ item.user.email }}
-                @if (auth.isAdmin()) {
-                  · ID {{ item.user.id }}
-                }
-              </span>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="btn-danger small" type="button" (click)="unfriend(item.friendshipId)">Удалить из друзей</button>
-          </div>
-        </li>
-      } @empty {
-        <li class="empty">Пока нет друзей. Отправьте заявку по email или выберите пользователя ниже.</li>
-      }
-    </ul>
-  </section>
+        <ul class="user-list">
+            @for (item of friendsService.friends(); track item.friendshipId) {
+                <li>
+                    <div class="user-info">
+                        <span class="avatar accent">{{ item.user.name[0] }}</span>
+                        <div>
+                            <strong>
+                                <a [routerLink]="['/system', 'profile', item.user.id]">{{ item.user.name }}</a>
+                            </strong>
+                            <span class="sub">
+              {{ item.user.email }}
+                                · ★ {{ friendAchievements().get(item.user.id) || 0 }}
+                                @if (auth.isAdmin()) {
+                                    · ID {{ item.user.id }}
+                                }
+            </span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-danger small" type="button" (click)="unfriend(item.friendshipId)">Удалить из друзей</button>
+                    </div>
+                </li>
+            } @empty {
+                <li class="empty">Пока нет друзей. Отправьте заявку по email или выберите пользователя ниже.</li>
+            }
+        </ul>
+    </section>
 
   <section class="card">
     <h2>Другие пользователи</h2>

@@ -1,6 +1,9 @@
-<div class="page-head">
-  <span class="eyebrow">Задачи</span>
-  <h1>Все задачи <span class="count">{{ taskService.filteredTasks().length }}</span></h1>
+<div class="tasks-head">
+  <div class="page-head">
+    <span class="eyebrow">Задачи</span>
+    <h1>Все задачи <span class="count">{{ taskService.filteredTasks().length }}</span></h1>
+  </div>
+  <button class="btn-export" type="button" (click)="exportJson()">Экспорт JSON</button>
 </div>
 
 <app-task-form (created)="onCreate($event)" />

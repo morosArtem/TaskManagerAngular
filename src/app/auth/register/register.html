@@ -41,11 +41,7 @@
     }
   </div>
 
-  <!-- НОВОЕ ПОЛЕ: подтверждение пароля -->
-  <div
-    class="form-group"
-    [class.has-error]="form.get('confirmPassword')?.touched && (form.get('confirmPassword')?.invalid || form.hasError('mismatch'))"
-  >
+  <div class="form-group" [class.has-error]="form.get('confirmPassword')?.touched && (form.get('confirmPassword')?.invalid || form.hasError('mismatch'))">
     <label for="confirmPassword">Подтвердите пароль</label>
     <input
       type="password"
@@ -78,7 +74,13 @@
   <div class="form-group checkbox-row" [class.has-error]="form.get('agree')?.invalid && form.get('agree')?.touched">
     <label>
       <input type="checkbox" formControlName="agree" />
-      Согласен с правилами
+      Согласен с
+      <a
+        class="rules-link"
+        href="/auth/rules"
+        target="_blank"
+        rel="noopener"
+      >правилами</a>
     </label>
     @if (form.get('agree')?.invalid && form.get('agree')?.touched) {
       <span class="form-help-text">Необходимо согласие</span>

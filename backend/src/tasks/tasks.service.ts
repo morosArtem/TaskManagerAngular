@@ -7,10 +7,10 @@ export interface Task {
   description: string;
   status: 'todo' | 'in_progress' | 'done';
   priority: 'low' | 'medium' | 'high';
-  assigneeId: number;
   createdBy: number;
   createdAt: string;
   dueDate: string;
+  completedAt?: string;
 }
 
 @Injectable()

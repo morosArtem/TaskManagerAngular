@@ -82,10 +82,13 @@
 
     <!-- Друзья и их успехи -->
     <section class="card">
-      <div class="card-head">
-        <h2>Успехи друзей</h2>
-        <a class="link" [routerLink]="['/system', 'friends']">Друзья →</a>
-      </div>
+        <div class="card-head">
+            <h2>Успехи друзей</h2>
+            <div class="head-links">
+                <a class="link" [routerLink]="['/system', 'feed']">Лента →</a>
+                <a class="link" [routerLink]="['/system', 'friends']">Друзья →</a>
+            </div>
+        </div>
 
       @if (incomingCount() > 0) {
         <a class="incoming" [routerLink]="['/system', 'friends']">

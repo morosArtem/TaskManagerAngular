@@ -145,9 +145,20 @@ export class TaskService {
       return false;
     }
 
+    const finalPatch: Partial<Task> = { ...patch };
+
+    // фиксируем момент выполнения / сбрасываем при возврате из done
+    if (patch.status !== undefined) {
+      if (patch.status === 'done' && current.status !== 'done') {
+        finalPatch.completedAt = new Date().toISOString();
+      } else if (patch.status !== 'done') {
+        finalPatch.completedAt = '';
+      }
+    }
+
     try {
       const updated = await firstValueFrom(
-        this.http.put<Task>(`/tasks/${id}`, { ...current, ...patch })
+          this.http.put<Task>(`/tasks/${id}`, { ...current, ...finalPatch })
       );
       this._tasks.update(list => list.map(t => (t.id === id ? updated : t)));
       return true;

@@ -95,7 +95,6 @@
             </div>
         }
 
-        <!-- Статистика -->
         @if (profileStats(); as st) {
             <section class="card stats-card">
                 <h2>Активность</h2>
@@ -127,6 +126,25 @@
                 </div>
             </section>
         }
+
+        <section class="card achievements-card">
+            <h2>
+                Достижения
+                <span class="sub-count">{{ unlockedAchievements() }} / {{ achievements().length }}</span>
+            </h2>
+
+            <div class="achievements-grid">
+                @for (a of achievements(); track a.id) {
+                    <div class="achievement" [class.locked]="!a.unlocked" [title]="a.description">
+                        <span class="ach-icon">{{ a.icon }}</span>
+                        <div class="ach-text">
+                            <strong>{{ a.title }}</strong>
+                            <span>{{ a.description }}</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
 
         @if (isOwnProfile()) {
             <section class="card edit-profile">
